@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Petualangan Paus: Bersuci dan Istinja</title>
+<meta name="claude:search" content="Game kuis Fikih untuk SD kelas 1 tentang bersuci dan istinja. Pemain 1 orang mengarahkan Paus berenang di laut: jawaban benar membuat Paus makan ikan, jawaban salah membuat Paus menabrak karang atau kapal karam. 50 soal bergambar dalam 4 level, ada sertifikat. Mirip game kuis anak bertema laut.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b3a66;--y:#ffd23f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{background:#4fb6ee;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:'Baloo 2','Comic Sans MS',system-ui,sans-serif;background:linear-gradient(#bfeaff,#4fb6ee);color:var(--ink);min-height:100vh}
+.w{max-width:860px;margin:auto;padding:10px}
+.card{background:#fff;border-radius:22px;padding:14px;box-shadow:0 6px 0 #0b3a6633;margin-top:10px;text-align:center}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;padding:10px 18px;background:var(--y);color:var(--ink);font-weight:800;box-shadow:0 4px 0 #c79a00}
+button:active{transform:translateY(3px);box-shadow:none}
+.opt{display:block;width:100%;margin:8px 0;text-align:left;font-size:1.15rem;background:#e8f6ff;box-shadow:0 4px 0 #9fd3f2}
+.opt.sel{background:#ffe27a;box-shadow:0 4px 0 #c79a00}
+canvas{width:100%;border-radius:22px;display:block;background:#2a8fd4}
+.hud{display:flex;justify-content:space-between;font-weight:800;padding:6px 4px;flex-wrap:wrap;gap:4px}
+.big{font-size:3.2rem;line-height:1.1}
+h1,h2{margin:4px 0}
+input{font:inherit;font-size:1.3rem;width:100%;box-sizing:border-box;padding:8px;border-radius:14px;border:3px solid #16a6e8;text-align:center;margin:5px 0}
+.kb button{padding:5px 0;width:9%;min-width:30px;margin:2px;font-size:1.1rem}
+.row{display:flex;gap:10px}.row button{flex:1;font-size:1.4rem;padding:16px}
+#mj{position:relative;display:flex;justify-content:space-between;align-items:center;gap:36px;touch-action:none}
+.node{background:#fff3b0;border-radius:18px;padding:10px 14px;font-weight:800;min-width:90px;touch-action:none;cursor:grab;box-shadow:0 4px 0 #c79a00}
+#mj svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cert{border:8px double #d49a00;background:#fffbe8;padding:22px;border-radius:12px}
+#cert h1{font-size:2.2rem;color:#b07a00}
+.no{background:#ffd6d8}
+@media print{body.won *{visibility:hidden}body.won #cert,body.won #cert *{visibility:visible}body.won #cert{position:absolute;left:0;top:0;width:100%;box-sizing:border-box}@page{size:landscape}}
+</style></head><body><div class="w">
+<div id="s0" class="card scr"><div class="big">🐋💧🐠</div><h1>Petualangan Paus Hebat</h1>
+<p>Fikih Kelas 1 · Bersuci dan Istinja</p>
+<input id="nm" placeholder="Tulis namamu" maxlength="30"><input id="kl" placeholder="Kelasmu (contoh: 1A)" maxlength="10">
+<button id="go">Mulai Berenang!</button></div>
+<div id="game" hidden>
+<div class="hud"><span id="h1"></span><span id="h2"></span><span id="h3"></span></div>
+<canvas id="cv"></canvas><div id="pn" class="card"></div></div>
+<div id="end" hidden></div>
+</div>
+<script>
+const $=s=>document.querySelector(s),LV=['Sangat Mudah','Mudah','Sedang','Sulit'],TY=['pg','is','mj','bs','pk'];
+const sh=a=>[...a].sort(()=>Math.random()-.5);
+/* ===== SOAL ===== */
+const PG=[[1,'💧','Bersuci disebut juga ....',['bermain','taharah','tidur'],1],[1,'🧼','Bersuci dilakukan untuk menghilangkan ....',['hadas dan najis','rasa lapar','rasa kantuk'],0],[1,'🚰','Air yang dapat digunakan untuk bersuci adalah ....',['air sungai yang suci','air kopi','air sirup'],0],[2,'🚽','Setelah buang air kecil, kita mengalami ....',['hadas kecil','hadas besar','tidak perlu bersuci'],0],[2,'🫧','Cara bersuci dari hadas kecil adalah ....',['berwudu','tidur','makan'],0],[2,'🛁','Hadas besar dibersihkan dengan ....',['mandi wajib','mencuci tangan saja','menyisir rambut'],0],[3,'🐖','Contoh benda najis menurut materi adalah ....',['babi','buku','pensil'],0],[3,'👶','Najis ringan disebut ....',['mukhaffafah','mutawassitah','mugallazah'],0],[4,'🚻','Istinja adalah membersihkan diri setelah ....',['makan','buang air','bermain'],1],[4,'🚪','Saat masuk toilet, kita mendahulukan kaki ....',['kanan','kiri','bergantian'],1]];
+const PK=[[1,'🚽','Yang termasuk sebab hadas kecil adalah ....',['buang air kecil','buang air besar','kentut','membaca buku'],[0,1,2]],[1,'🧹','Yang termasuk benda najis menurut materi adalah ....',['bangkai','muntah','air seni','air bersih'],[0,1,2]],[2,'🛁','Yang termasuk hadas besar adalah ....',['keadaan yang mewajibkan mandi wajib','haid pada perempuan dewasa','kentut','buang air kecil'],[0,1]],[2,'💦','Cara membersihkan najis sedang adalah ....',['memakai air suci menyucikan','sampai hilang warna/benda, bekas, dan baunya','dibiarkan saja','dilap dengan debu saja'],[0,1]],[3,'🐕','Cara membersihkan najis berat (air liur anjing) adalah ....',['dibasuh tujuh kali','salah satunya dengan tanah atau pasir bersih','cukup ditiup','cukup sekali dilap'],[0,1]],[3,'🧻','Benda yang dapat digunakan untuk istinja adalah ....',['air','tisu','batu bersih','tulang binatang'],[0,1,2]],[3,'🚪','Adab masuk toilet yang benar adalah ....',['membaca doa','mendahulukan kaki kiri','berbicara keras-keras',"tidak membawa Al-Qur'an"],[0,1,3]],[4,'🤫','Adab ketika buang air adalah ....',['tidak menghadap kiblat','tidak membelakangi kiblat di tempat terbuka','tidak berbicara','bermain-main'],[0,1,2]],[4,'🚶','Adab keluar toilet adalah ....',['mendahulukan kaki kanan','membaca doa keluar toilet','mendahulukan kaki kiri','berlari sambil berteriak'],[0,1]],[4,'🌳','Tempat yang tidak boleh untuk buang air sembarangan ....',['tempat orang berkumpul','di bawah pohon yang sedang berbuah','sarang hewan','toilet'],[0,1,2]]];
+const IS=[[1,'💧','Bersuci disebut juga dengan ....',['taharah','thaharah']],[1,'🫧','Hadas ada dua macam, yaitu hadas kecil dan hadas ....',['besar']],[2,'🚿','Hadas kecil dapat dihilangkan dengan ....',['wudu','wudhu','berwudu','berwudhu']],[2,'🛁','Hadas besar dibersihkan dengan ....',['mandi wajib','mandi besar','mandi junub']],[2,'👶','Najis ringan disebut najis ....',['mukhaffafah','mukhafafah','mukaffafah']],[3,'🩸','Najis sedang disebut najis ....',['mutawassitah','mutawasitah','mutawasithah']],[3,'🐕','Najis berat disebut najis ....',['mugallazah','mugalazah','mughallazah','mughalazah']],[3,'🚻','Membersihkan diri setelah buang air disebut ....',['istinja','istinjak']],[4,'🪨','Membersihkan sisa kotoran dengan batu atau benda padat bersih disebut ....',['istijmar']],[4,'🖐️','Saat beristinjak, kita dianjurkan menggunakan tangan ....',['kiri']]];
+const MJ=[[1,'💧','Taharah','Bersuci (membersihkan diri dari hadas dan najis)'],[1,'🚿','Wudu','Bersuci dari hadas kecil'],[2,'🛁','Mandi wajib','Bersuci dari hadas besar'],[2,'👶','Mukhaffafah','Najis ringan'],[3,'🩸','Mutawassitah','Najis sedang'],[3,'🐕','Mugallazah','Najis berat'],[3,'🚻','Istinja','Membersihkan diri setelah buang air'],[4,'🪨','Istijmar','Membersihkan sisa kotoran dengan batu atau benda padat bersih'],[4,'🚪','Kaki kiri','Didahulukan saat masuk toilet'],[4,'🚶','Kaki kanan','Didahulukan saat keluar toilet']];
+const BS=[[1,'🧼','Bersuci berarti membersihkan diri dari hadas dan najis.',1],[1,'🚽','Buang air kecil termasuk sebab hadas kecil.',1],[1,'🚿','Hadas kecil dapat dihilangkan dengan berwudu.',1],[2,'🛁','Hadas besar dibersihkan dengan mandi wajib.',1],[2,'🐖','Babi termasuk benda najis menurut materi.',1],[3,'💦','Najis sedang dibersihkan dengan air suci sampai hilang bekasnya.',1],[3,'🐕','Najis berat cukup dibasuh satu kali saja.',0],[3,'🚪','Saat masuk toilet, kita mendahulukan kaki kanan.',0],[4,'🖐️','Ketika beristinjak dianjurkan menggunakan tangan kiri.',1],[4,'🤫','Ketika buang air, kita boleh bercanda dan berbicara keras.',0]];
+const Q=[];
+PG.forEach(x=>Q.push({t:'pg',l:x[0],e:x[1],q:x[2],o:x[3],a:x[4]}));PK.forEach(x=>Q.push({t:'pk',l:x[0],e:x[1],q:x[2],o:x[3],a:x[4]}));
+IS.forEach(x=>Q.push({t:'is',l:x[0],e:x[1],q:x[2],a:x[3]}));BS.forEach(x=>Q.push({t:'bs',l:x[0],e:x[1],q:x[2],a:x[3]}));
+MJ.forEach((x,i)=>Q.push({t:'mj',l:x[0],e:x[1],w:x[2],r:x[3],i}));
+Q.sort((a,b)=>a.l-b.l||TY.indexOf(a.t)-TY.indexOf(b.t));
+/* ===== SUARA ===== */
+let AC;function tone(f,d,t0=0,ty='sine',v=.2){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;o.connect(g);g.connect(AC.destination);const s=AC.currentTime+t0;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.start(s);o.stop(s+d)}catch(e){}}
+const SFX={ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,i*.09,'triangle')),no:()=>[330,262,196,147].forEach((f,i)=>tone(f,.25,i*.14,'sawtooth',.13)),
+win:()=>[523,523,784,784,880,880,784,698,698,659,659,587,587,523,659,784,1047].forEach((f,i)=>tone(f,.28,i*.28,'triangle',.22))};
+let winTm;
+/* ===== ANIMASI ===== */
+const cv=$('#cv'),g=cv.getContext('2d'),W=800,H=300;cv.width=W;cv.height=H;
+let T=0,sx=0,mode='swim',mt=0,prog=0,dp=0,obs=0,bub=[...Array(18)].map(()=>[Math.random()*W,Math.random()*H,2+Math.random()*5]);
+const col=['#ff7a59','#ffd23f','#ff6fb5','#a66bff','#3ddc97'];
+function coral(x,y,s,c){g.save();g.translate(x,y);g.scale(s,s);g.strokeStyle=c;g.fillStyle=c;g.lineWidth=9;g.lineCap='round';for(const a of[-.8,0,.8]){g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(a*30,-30,a*48,-62+Math.abs(a)*14);g.stroke();g.beginPath();g.arc(a*48,-64+Math.abs(a)*14,7,0,7);g.fill()}g.restore()}
+function wreck(x,y,s){g.save();g.translate(x,y);g.rotate(-.25);g.scale(s,s);g.fillStyle='#6b4a2f';g.beginPath();g.moveTo(-70,-30);g.lineTo(70,-30);g.lineTo(50,30);g.lineTo(-50,30);g.fill();g.fillRect(-4,-95,8,65);g.fillStyle='#caa46a';g.beginPath();g.moveTo(4,-90);g.lineTo(40,-60);g.lineTo(4,-50);g.fill();g.fillStyle='#8fd3ff';[-35,0,35].forEach(p=>{g.beginPath();g.arc(p,-5,9,0,7);g.fill()});g.restore()}
+function fish(x,y,c,s=1,a=0){g.save();g.translate(x,y);g.rotate(a);g.scale(s,s);g.fillStyle=c;g.beginPath();g.ellipse(0,0,24,14,0,0,7);g.fill();g.beginPath();g.moveTo(20,0);g.lineTo(40,-14+Math.sin(T/4)*4);g.lineTo(40,14-Math.sin(T/4)*4);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(-10,-3,5,0,7);g.fill();g.fillStyle='#000';g.beginPath();g.arc(-11,-3,2.4,0,7);g.fill();g.restore()}
+function whale(x,y,a,mouth,dizzy){g.save();g.translate(x,y);g.rotate(a);g.save();g.translate(-95,0);g.rotate(Math.sin(T/8)*.35);g.fillStyle='#1f84d8';g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(-30,-10,-50,-42);g.quadraticCurveTo(-34,-4,-58,0);g.quadraticCurveTo(-34,4,-50,42);g.quadraticCurveTo(-30,10,0,0);g.fill();g.restore();
+const gr=g.createRadialGradient(-10,-40,10,0,0,115);gr.addColorStop(0,'#9be6ff');gr.addColorStop(.5,'#2fa0ec');gr.addColorStop(1,'#1566b8');g.fillStyle=gr;g.beginPath();g.ellipse(0,0,105,62,0,0,7);g.fill();
+g.fillStyle='#e9f8ff';g.beginPath();g.ellipse(14,28,82,27,.05,0,Math.PI);g.fill();
+g.fillStyle='#1f84d8';g.save();g.translate(-5,25);g.rotate(Math.sin(T/7)*.3+.4);g.beginPath();g.ellipse(0,18,12,30,0,0,7);g.fill();g.restore();
+g.strokeStyle='#0b3a66';g.lineWidth=4;g.fillStyle='#ff6f86';g.beginPath();if(mouth){g.ellipse(86,16,15,18,0,0,7);g.fill();g.stroke()}else{g.arc(62,6,34,.15,1.15);g.stroke()}
+g.fillStyle='#ff9bb5';g.beginPath();g.arc(48,22,9,0,7);g.fill();
+g.fillStyle='#fff';g.beginPath();g.arc(58,-16,19,0,7);g.fill();
+if(dizzy){g.strokeStyle='#0b3a66';g.lineWidth=3;g.beginPath();for(let k=0;k<40;k++){const r=k/3.5;g.lineTo(58+Math.cos(k/2+T/4)*r,-16+Math.sin(k/2+T/4)*r)}g.stroke();g.font='28px sans-serif';for(let k=0;k<5;k++){const an=T/7+k*1.256;g.fillText('⭐',40+Math.cos(an)*48,-76+Math.sin(an)*14)}}
+else{g.fillStyle='#0b3a66';g.beginPath();g.arc(62,-15,10,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(66,-20,4,0,7);g.fill()}
+g.restore()}
+function frame(){T++;
+if(mode!='win'&&mode!='over')sx+=2.2;dp+=(prog-dp)*.03;
+const d=dp,top=`rgb(${90-60*d|0},${205-110*d|0},${255-80*d|0})`,bt=`rgb(${30-20*d|0},${110-60*d|0},${190-70*d|0})`;
+let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,top);gr.addColorStop(1,bt);g.fillStyle=gr;g.fillRect(0,0,W,H);
+g.fillStyle='rgba(255,255,255,.07)';for(let k=0;k<4;k++){g.beginPath();g.moveTo(100+k*200,0);g.lineTo(160+k*200,0);g.lineTo(60+k*200,H);g.lineTo(k*200-20,H);g.fill()}
+g.fillStyle='rgba(255,255,255,.35)';bub.forEach(b=>{b[1]-=b[2]/4;if(b[1]<-5){b[1]=H+5;b[0]=Math.random()*W}g.beginPath();g.arc(b[0],b[1],b[2],0,7);g.fill()});
+g.fillStyle='#e8cf8a';g.beginPath();g.moveTo(0,H);g.lineTo(0,H-34);for(let x=0;x<=W;x+=40)g.lineTo(x,H-34+Math.sin(x/60)*8);g.lineTo(W,H);g.fill();
+const o=(sx*.7)%1000;for(let k=0;k<6;k++){let px=((k*190-o)%1140+1140)%1140-120;coral(px,H-26,.8+(k%3)*.2,col[k%5])}
+if(mode=='win'||mode=='won'){for(let k=0;k<9;k++)coral(40+k*92,H-24+Math.sin(T/10+k)*3,1+(k%3)*.25,col[(k+2)%5])}
+let wx=190,wy=65+d*125+Math.sin(T/20)*6,ang=Math.sin(T/30)*.05,mouth=0,dz=0;mt++;
+if(mode=='eat'){const fx=830-mt*(830-wx-100)/45;if(mt<46){fish(fx,wy+10,'#ffb347',1.1);mouth=fx<wx+190}else{for(let k=0;k<5;k++){g.font='24px sans-serif';g.fillText('💖',wx+60+k*14,wy-70-(mt-46)*2-k*6)}}if(mt>70)mode='swim'}
+if(mode=='bonk'){const ox=Math.max(wx+105,860-mt*14),b=ox<=wx+105;if(obs)wreck(ox+10,H-60,1.2);else coral(ox+20,H-24,2.1,col[1]);if(b){dz=1;wy+=Math.sin(T)*4;ang=-.15+Math.sin(T/3)*.05}if(mt>110)mode='swim'}
+if(mode=='win'||mode=='won'){wx=W/2;wy=H-125-Math.abs(Math.sin(T/8))*30;ang=Math.sin(T/8)*.28;mouth=1;
+for(let k=0;k<6;k++)fish(120+k*125,H-110-Math.abs(Math.sin(T/9+k))*55,col[k%5],1.2,Math.sin(T/9+k)*.5);
+for(let k=0;k<30;k++){g.fillStyle=col[k%5];g.fillRect((k*97+T*3)%W,(k*53+T*2)%H,7,7)}
+g.font='800 44px "Baloo 2",sans-serif';g.fillStyle='#fff';g.strokeStyle='#0b3a66';g.lineWidth=6;g.textAlign='center';g.strokeText('HOREEE! 🎉',W/2,50);g.fillText('HOREEE! 🎉',W/2,50);g.textAlign='left'}
+if(mode=='over'){dz=1}
+whale(wx,wy,ang,mouth,dz);requestAnimationFrame(frame)}
+frame();
+/* ===== ALUR GAME ===== */
+let S,lock,nm,kl;
+const show=(a)=>{$('#s0').hidden=a!='s0';$('#game').hidden=a!='game';$('#end').hidden=a!='end'};
+function hud(){$('#h1').textContent='Soal '+Math.min(S.i+1,50)+'/50';$('#h2').textContent='Level '+(Q[Math.min(S.i,49)].l)+' · '+LV[Q[Math.min(S.i,49)].l-1];$('#h3').textContent='❤️'.repeat(S.lives)+'🖤'.repeat(5-S.lives)+'  ⭐'+S.score}
+$('#go').onclick=()=>{nm=$('#nm').value.trim();kl=$('#kl').value.trim();if(!nm||!kl){alert&&0;$('#nm').style.borderColor=nm?'':'#ff5a5f';$('#kl').style.borderColor=kl?'':'#ff5a5f';return}
+S={i:0,lives:5,score:0,ok:0};prog=0;dp=0;mode='swim';lock=0;document.body.classList.remove('won');clearInterval(winTm);show('game');tone(1,.01);next()};
+function next(){if(S.i>=50)return win();hud();const q=Q[S.i];if(S.i==0||Q[S.i-1].l!=q.l){$('#pn').innerHTML=`<div class=big>${['🐟','🐠','🦈','🐙'][q.l-1]}</div><h2>Level ${q.l}: ${LV[q.l-1]}</h2><p>Jawab dengan teliti ya, ${nm}!</p><button id=lv>Siap!</button>`;$('#lv').onclick=()=>render(q);return}render(q)}
+function ans(ok,info){if(lock)return;lock=1;const q=Q[S.i];
+if(ok){S.score+=2;S.ok++;SFX.ok();mode='eat';mt=0}else{S.lives--;SFX.no();mode='bonk';mt=0;obs=Math.random()<.5}
+prog=(S.i+1)/50;S.i++;
+$('#pn').innerHTML=ok?`<div class=big>😋</div><h2>Benar! Paus makan ikan!</h2>`:`<div class=big>😵</div><h2>Aduh, Paus pusing!</h2><p>Jawaban yang benar: <b>${info}</b></p>`;
+S.i--;hud();S.i++;
+setTimeout(()=>{lock=0;if(S.lives<=0)over();else next()},ok?1900:3400)}
+function render(q){const p=$('#pn');let h=`<div class=big>${q.e}</div>`,hd=(t)=>`<h2>${t}</h2>`;
+if(q.t=='pg'){const ord=sh(q.o.map((_,i)=>i));h+=hd(q.q)+ord.map((i,k)=>`<button class=opt data-i=${i}>${'ABC'[k]}. ${q.o[i]}</button>`).join('');p.innerHTML=h;p.querySelectorAll('.opt').forEach(b=>b.onclick=()=>ans(+b.dataset.i==q.a,q.o[q.a]))}
+else if(q.t=='pk'){const ord=sh(q.o.map((_,i)=>i));h+=hd(q.q)+'<p>Pilih semua jawaban yang benar!</p>'+ord.map((i,k)=>`<button class=opt data-i=${i}>${'ABCD'[k]}. ${q.o[i]}</button>`).join('')+'<button id=ok>Jawab</button>';p.innerHTML=h;p.querySelectorAll('.opt').forEach(b=>b.onclick=()=>b.classList.toggle('sel'));
+$('#ok').onclick=()=>{const s=[...p.querySelectorAll('.sel')].map(b=>+b.dataset.i).sort().join();ans(s==q.a.join(),q.a.map(i=>q.o[i]).join('; '))}}
+else if(q.t=='bs'){h+=hd(q.q)+'<div class=row><button id=b1 style="background:#aaf0c0;box-shadow:0 4px 0 #5bbd7d">✅ Benar</button><button id=b0 style="background:#ffb3b5;box-shadow:0 4px 0 #d9777a">❌ Salah</button></div>';p.innerHTML=h;$('#b1').onclick=()=>ans(q.a==1,q.a?'Benar':'Salah');$('#b0').onclick=()=>ans(q.a==0,q.a?'Benar':'Salah')}
+else if(q.t=='is'){h+=hd(q.q)+'<input id=ti autocomplete=off autocapitalize=off placeholder="Ketik jawabanmu..."><div class=kb>'+[...'qwertyuiopasdfghjklzxcvbnm'].map(c=>`<button>${c}</button>`).join('')+'<button style="width:22%">spasi</button><button style="width:22%;background:#ffb3b5">hapus</button></div><button id=ok>Jawab</button>';p.innerHTML=h;const ti=$('#ti');
+p.querySelectorAll('.kb button').forEach(b=>b.onclick=()=>{const c=b.textContent;ti.value=c=='hapus'?ti.value.slice(0,-1):c=='spasi'?ti.value+' ':ti.value+c});
+const chk=()=>{const v=ti.value.toLowerCase().replace(/[^a-z]/g,'');ans(q.a.some(a=>a.replace(/[^a-z]/g,'')==v),q.a[0])};$('#ok').onclick=chk;ti.onkeydown=e=>{if(e.key=='Enter')chk()}}
+else{const ops=sh([q.i,...sh(MJ.map((_,i)=>i).filter(i=>i!=q.i)).slice(0,2)]);h=`<h2>Tarik garis dari gambar ke jawaban yang cocok!</h2><div id=mj><div class=node id=src><div class=big>${q.e}</div>${q.w} ⚪</div><div style="flex:1">`+ops.map(i=>`<button class=opt data-i=${i}>${MJ[i][3]}</button>`).join('')+'</div><svg><line id=ln x1=0 y1=0 x2=0 y2=0 stroke="#ff6fb5" stroke-width=6 stroke-linecap=round /></svg></div>';p.innerHTML=h;
+const box=$('#mj'),src=$('#src'),ln=$('#ln');let dr=0;
+const pt=(x,y)=>{const r=box.getBoundingClientRect();return[x-r.left,y-r.top]};
+const sp=()=>{const r=src.getBoundingClientRect();return pt(r.right,r.top+r.height/2)};
+const setL=(a,b)=>{ln.setAttribute('x1',a[0]);ln.setAttribute('y1',a[1]);ln.setAttribute('x2',b[0]);ln.setAttribute('y2',b[1])};
+const fin=b=>{const r=b.getBoundingClientRect();setL(sp(),pt(r.left,r.top+r.height/2));b.classList.add('sel');ans(+b.dataset.i==q.i,MJ[q.i][3])};
+src.onpointerdown=e=>{dr=1;src.setPointerCapture(e.pointerId);setL(sp(),pt(e.clientX,e.clientY))};
+src.onpointermove=e=>{if(dr)setL(sp(),pt(e.clientX,e.clientY))};
+src.onpointerup=e=>{if(!dr)return;dr=0;const el=document.elementFromPoint(e.clientX,e.clientY),b=el&&el.closest('.opt');if(b)fin(b);else setL([0,0],[0,0])};
+p.querySelectorAll('.opt').forEach(b=>b.onclick=()=>fin(b))}}
+function over(){mode='over';show('end');$('#end').innerHTML=`<div class=card><div class=big>😵🐋</div><h1>Yah, nyawa Paus habis!</h1><p>Skor ${nm}: <b>${S.score}</b> dari 100</p><p>Ayo belajar lagi, lalu coba sekali lagi!</p><button id=again>Main Lagi</button></div>`;$('#again').onclick=()=>{show('s0')}}
+function win(){mode='win';show('end');document.body.classList.add('won');SFX.win();winTm=setInterval(SFX.win,5200);
+const tgl=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+$('#end').innerHTML=`<div class=card><h2>🎉 Paus sampai di taman karang! Skor akhir: ${S.score} / 100</h2><p>Benar ${S.ok} dari 50 soal · Nyawa tersisa ${S.lives}</p></div><div id=cert class=card><div class=big>🏆🐋🐠</div><h1>SERTIFIKAT</h1><p>Diberikan kepada</p><h1 style="color:#0b3a66">${nm.replace(/</g,'&lt;')}</h1><p>Kelas ${kl.replace(/</g,'&lt;')}</p><p>yang telah berhasil menamatkan Petualangan Paus<br>Fikih Kelas 1 · Bersuci dan Istinja<br>dengan skor <b>${S.score}</b> dari 100</p><p>${tgl}</p></div><div class=card>${window.top===window.self?'<button id=pr>🖨️ Cetak Sertifikat</button> ':''}<button id=again>Main Lagi</button></div>`;
+if($('#pr'))$('#pr').onclick=()=>window.print();$('#again').onclick=()=>{clearInterval(winTm);mode='swim';document.body.classList.remove('won');show('s0')}}
+</script></body></html>
